@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -175,18 +176,25 @@ entries.sort(
   (a, b) =>
     b.order - a.order || b.published - a.published || b.updated - a.updated,
 );
+const data =
+  "window.blog=" +
+  JSON.stringify({ site, names, entries }).replaceAll("<", "\\u003c");
+function asset(name, source) {
+  const hash = createHash("sha256").update(source).digest("hex").slice(0, 16);
+  const file = "assets/" + name.replace(".", "." + hash + ".");
+  put(file, source);
+  return "/" + file;
+}
 const shell = read("src/ui/index.html")
+  .replace("/style.css", asset("style.css", read("src/ui/style.css")))
+  .replace("/app.js", asset("app.js", read("src/ui/app.js")))
+  .replace("/data.js", asset("data.js", data))
   .replaceAll("SITE_NAME", md.utils.escapeHtml(site.name))
   .replaceAll(
     "WALLPAPER",
     site.background.replaceAll("'", "%27").replaceAll('"', "%22"),
   )
   .replaceAll("AVATAR", md.utils.escapeHtml(site.avatar));
-put(
-  "data.js",
-  "window.blog=" +
-    JSON.stringify({ site, names, entries }).replaceAll("<", "\\u003c"),
-);
 put("index.html", shell.replace("<!--body-->", ""));
 for (const [route, html] of bodies) {
   const p = entries.find((e) => e.route === route);
@@ -200,7 +208,7 @@ for (const [route, html] of bodies) {
       .replace("<!--body-->", () => html),
   );
 }
-for (const f of ["app.js", "style.css"]) put(f, read("src/ui/" + f));
+
 put("_worker.js", read("src/media-worker.js"));
 put(
   "_routes.json",
