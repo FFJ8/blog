@@ -1,0 +1,599 @@
+const { site, names, entries } = window.blog;
+const $ = (s) => document.querySelector(s),
+  root = document.documentElement;
+const esc = (s) =>
+  String(s ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+const paths = {
+  home: "M3 10 12 3 21 10V21H15V14H9V21H3Z",
+  menu: "M3 6H21M3 12H21M3 18H21",
+  search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
+  palette:
+    "M12 2a10 10 0 0 0 0 20c3 0 1-3 1-4.5S14 15 16 15h2c6 0 5-13-6-13ZM7 10h.5M11 6.5h.5M16 8h.5M7.5 15h.5",
+  arrow: "M4 12H20M13 5l7 7-7 7",
+  up: "M5 15l7-7 7 7",
+  close: "M5 5l14 14M5 19 19 5",
+  email: "M3 5H21V19H3ZM3 6l9 7 9-7",
+  github:
+    "M9 21v-3c-4 1-4-2-6-2m12 5v-3c0-1-.3-1.6-1-2 4-.6 6-2 6-6 0-1.4-.5-2.6-1.5-3.5.4-1 .4-2.3 0-3.5-2 0-3 1-4 1.5a12 12 0 0 0-5 0C8 3.5 7 3 5.5 3c-.4 1.2-.4 2.5 0 3.5A5 5 0 0 0 4 10c0 4 2 5.4 6 6-.7.4-1 1-1 2",
+  post: "M4 3H20V21H4ZM4 9H20M4 15H20",
+  category: "M2 19V5h7l2 3h11v11Z",
+  tag: "M3 3h9l9 9-9 9-9-9Zm5 5h.1",
+  clock: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2",
+  edit: "M4 12a8 8 0 1 0 3-6L3 9m0-5v5h5",
+  calendar: "M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7",
+  link: "M13 4h7v7M20 4 10 14M9 5H4V20H19V15",
+  rocket:
+    "M8 13C11 5 16 3 21 3c0 5-2 10-10 13ZM9 10H5l-3 4h6m6 1v4l-4 3v-6M6 18l-3 3M16 8h.1",
+};
+const icon = (k) =>
+  '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="' +
+  paths[k] +
+  '"/></svg>';
+document
+  .querySelectorAll("[data-icon]")
+  .forEach((n) => (n.innerHTML = icon(n.dataset.icon)));
+root.style.setProperty("--wall", $("#wall").style.backgroundImage);
+const mobile = matchMedia("(max-width: 960px)"),
+  reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const date = (t) => new Date(+t + 28800000).toISOString().slice(0, 10);
+const stamp = (t) =>
+  date(t) + " " + new Date(+t + 28800000).toISOString().slice(11, 16);
+const center = $("#center"),
+  frame = $("#frame");
+$("#headline").textContent = $("#hero h1").textContent = site.banner[0];
+$("#sub").textContent = $("#hero p").textContent = site.banner[1];
+$("#bio").textContent = site.bio;
+$("#notice").textContent = site.announcement;
+$("#github").href = site.github;
+$("#email").href = "mailto:" + site.email;
+function enter() {
+  frame.inert = false;
+  document.body.classList.add("open");
+  $("#intro").inert = true;
+}
+$("#go").onclick = $("#hint").onclick = enter;
+const detail = entries.find(
+  (e) => e.route === decodeURI(location.pathname).replace(/\/?$/, "/"),
+);
+const navType = performance.getEntriesByType("navigation")[0]?.type;
+if (
+  navType !== "reload" &&
+  (document.referrer.startsWith(location.origin + "/") ||
+    navType === "back_forward")
+)
+  enter();
+const statusMap = {
+  planning: "计划中",
+  developing: "开发中",
+  published: "已发布",
+  archived: "已归档",
+};
+const href = (params) => "/#" + new URLSearchParams(params);
+const pill = (text, obj) =>
+  '<a class="tag" href="' + href(obj) + '">' + esc(text) + "</a>";
+function card(p, full = false) {
+  const cover = p.image
+    ? '<img class="cover" src="' +
+      esc(p.image) +
+      '" alt="' +
+      esc(p.title) +
+      '">'
+    : "";
+  const status = p.status
+    ? '<span class="badge ' +
+      (Object.hasOwn(statusMap, p.status) ? p.status : "") +
+      '">' +
+      (p.status === "published" ? icon("rocket") : "● ") +
+      esc(Object.hasOwn(statusMap, p.status) ? statusMap[p.status] : p.status) +
+      "</span>"
+    : "";
+  const title = p.title ? "<h2>" + esc(p.title) + "</h2>" : "";
+  const tags = p.tags.map((t) => pill("# " + t, { tag: t })).join("");
+  const links = p.links
+    .map(
+      (l) =>
+        '<a class="action" target="_blank" rel="noopener noreferrer" href="' +
+        esc(l.href) +
+        '">' +
+        icon(
+          String(l.icon).includes("github")
+            ? "github"
+            : String(l.icon).includes("book")
+              ? "post"
+              : "link",
+        ) +
+        esc(l.label) +
+        "</a>",
+    )
+    .join("");
+  const more = full
+    ? ""
+    : '<a class="more" href="' +
+      esc(p.route) +
+      '" aria-label="查看详情 ' +
+      esc(p.title || p.description || names[p.kind]) +
+      '">查看详情 ›</a>';
+  return (
+    '<div class="card ' +
+    (full ? "full" : "panel") +
+    '">' +
+    cover +
+    status +
+    '<div class="copy">' +
+    (p.draft ? "草稿 · " : "") +
+    title +
+    '<div class="line">' +
+    icon("calendar") +
+    date(p.published) +
+    (p.category ? pill(p.category, { category: p.category }) : "") +
+    tags +
+    "</div>" +
+    "<small>更新于 " +
+    stamp(p.updated) +
+    "</small>" +
+    (p.description && (!full || p.description !== p.text.slice(0, 130))
+      ? "<p>" + esc(p.description) + "</p>"
+      : "") +
+    '<div class="actions">' +
+    links +
+    more +
+    "</div></div></div>"
+  );
+}
+
+function display() {
+  const q = new URLSearchParams(location.hash.slice(1)),
+    kind = q.get("kind"),
+    category = q.get("category"),
+    tag = q.get("tag"),
+    status = q.get("status");
+  const active = detail?.kind || kind;
+  $("#nav").innerHTML = Object.entries({ home: "首页", ...names })
+    .map(
+      ([k, name]) =>
+        '<a aria-label="' +
+        name +
+        '" class="' +
+        ((active || "home") === k ? "selected" : "") +
+        '" href="' +
+        href(k === "home" ? {} : { kind: k }) +
+        '">' +
+        (k === "home" ? icon("home") : name) +
+        "</a>",
+    )
+    .join("");
+  if (detail) {
+    $("#list").hidden = true;
+    $("article").hidden = false;
+    $("#meta").innerHTML = card(detail, true);
+    $("article").lang = detail.lang.replace("_", "-");
+    return;
+  }
+  let rows = entries.filter((p) =>
+    category
+      ? p.category === category
+      : tag
+        ? p.tags.includes(tag)
+        : kind
+          ? p.kind === kind
+          : !["navigation", "tools"].includes(p.kind),
+  );
+  if (!kind)
+    rows.sort((a, b) => b.published - a.published || b.updated - a.updated);
+  if (kind === "projects" && status)
+    rows = rows.filter((p) => p.status === status);
+  $("#filters").innerHTML =
+    kind === "projects"
+      ? Object.entries({ "": "全部", ...statusMap })
+          .map(
+            ([key, label]) =>
+              '<a class="' +
+              ((status || "") === key ? "selected" : "") +
+              '" href="' +
+              href({ kind, status: key }) +
+              '">' +
+              label +
+              "</a>",
+          )
+          .join("")
+      : category || tag
+        ? pill((category ? "分类 · " + category : "# " + tag) + " ×", {})
+        : "";
+  const count = Math.ceil(rows.length / 4),
+    page = Math.min(count || 1, Math.max(1, parseInt(q.get("page")) || 1));
+  $("#grid").innerHTML =
+    rows
+      .slice((page - 1) * 4, page * 4)
+      .map((p) => card(p))
+      .join("") ||
+    '<section class="panel empty">' +
+      icon("post") +
+      "<h2>" +
+      (kind === "projects" && status
+        ? "暂无此状态的项目"
+        : kind
+          ? "暂无" + esc(names[kind])
+          : category || tag
+            ? "暂无匹配内容"
+            : "还没有新内容") +
+      "</h2></section>";
+  const pageLink = (n, label) => {
+    q.set("page", n);
+    return (
+      '<a class="' +
+      (n === page ? "selected" : "") +
+      '" href="' +
+      href(q) +
+      '">' +
+      label +
+      "</a>"
+    );
+  };
+  let numbers = "";
+  for (let n = 1; n <= count; n++)
+    if (n === 1 || n === count || Math.abs(n - page) < 3)
+      numbers += pageLink(n, n);
+    else if (Math.abs(n - page) === 3) numbers += "…";
+  $("#pages").innerHTML =
+    count > 1
+      ? (page > 1 ? pageLink(page - 1, "‹") : "") +
+        numbers +
+        (page < count ? pageLink(page + 1, "›") : "")
+      : "";
+  center.scrollTop = 0;
+}
+display();
+window.addEventListener("hashchange", () => {
+  if (!detail) display();
+});
+center.onscroll = () => ($("#top").hidden = center.scrollTop < 120);
+$("#top").onclick = () => center.scrollTo({ top: 0, behavior: "smooth" });
+$("#search").onclick = () => {
+  $("#finder").showModal();
+  $("#query").focus();
+};
+$("#query").oninput = () => {
+  const term = $("#query").value.trim().toLowerCase();
+  $("#results").innerHTML = term
+    ? entries
+        .filter((p) =>
+          [p.title, p.description, p.text, p.category, ...p.tags]
+            .join(" ")
+            .toLowerCase()
+            .includes(term),
+        )
+        .map(
+          (p) =>
+            '<a href="' +
+            esc(p.route) +
+            '"><small>' +
+            names[p.kind] +
+            " · " +
+            date(p.published) +
+            "</small><br>" +
+            esc(p.title || p.description || "图片") +
+            "</a>",
+        )
+        .join("") || "没有匹配的内容"
+    : "";
+};
+document.querySelectorAll("dialog").forEach(
+  (d) =>
+    (d.onclick = (e) => {
+      if (e.target === d) {
+        const r = d.getBoundingClientRect();
+        if (
+          e.clientX < r.left ||
+          e.clientX > r.right ||
+          e.clientY < r.top ||
+          e.clientY > r.bottom
+        )
+          d.close();
+      }
+    }),
+);
+
+const live = entries.filter((p) => !p.draft);
+const latest = live.reduce((a, p) => Math.max(a, p.updated), 0);
+$("#numbers").innerHTML = [
+  ["post", "文章", live.length],
+  [
+    "category",
+    "分类",
+    new Set(live.map((p) => p.category).filter(Boolean)).size,
+  ],
+  ["tag", "标签", new Set(live.flatMap((p) => p.tags)).size],
+  ["clock", "运行时间", '<span id="elapsed"></span>'],
+  ["edit", "最后文章更新", latest ? stamp(latest) : "—"],
+]
+  .map(([k, t, v]) => "<div>" + icon(k) + t + "<b>" + v + "</b></div>")
+  .join("");
+function tick() {
+  const s = Math.max(
+    0,
+    Math.floor((Date.now() - Date.parse(site.started)) / 1000),
+  );
+  $("#elapsed").textContent =
+    Math.floor(s / 86400) +
+    "天 " +
+    new Date(s * 1000).toISOString().slice(11, 19);
+}
+tick();
+setInterval(tick, 1000);
+const counts = {};
+live.forEach((p) => {
+  const d = date(p.published);
+  counts[d] = (counts[d] || 0) + 1;
+});
+let today = date(Date.now());
+setInterval(() => {
+  if (today !== date(Date.now())) {
+    today = date(Date.now());
+    calendar();
+  }
+}, 60000);
+let year = +today.slice(0, 4),
+  month = +today.slice(5, 7) - 1;
+function calendar() {
+  const first = new Date(Date.UTC(year, month, 1));
+  year = first.getUTCFullYear();
+  month = first.getUTCMonth();
+  $("#month").innerHTML =
+    '<button aria-label="上个月">‹</button>' +
+    year +
+    "年" +
+    (month + 1) +
+    '月<button aria-label="下个月">›</button>';
+  $("#month button").onclick = () => {
+    month--;
+    calendar();
+  };
+  $("#month button:last-child").onclick = () => {
+    month++;
+    calendar();
+  };
+  let days = [..."日一二三四五六"]
+    .map((s) => "<small>" + s + "</small>")
+    .join("");
+  for (
+    let n = 1 - first.getUTCDay();
+    n <= new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    n++
+  ) {
+    const key = new Date(Date.UTC(year, month, n)).toISOString().slice(0, 10);
+    days +=
+      n < 1
+        ? "<i></i>"
+        : '<span title="' +
+          key +
+          " · " +
+          (counts[key] || 0) +
+          ' 条" class="' +
+          (key === today ? "today " : "") +
+          (counts[key] ? "has" : "") +
+          '">' +
+          n +
+          "</span>";
+  }
+  $("#dates").innerHTML = days;
+  let heat = "";
+  for (let m = 0; m < 12; m++) heat += "<small>" + (m + 1) + "</small>";
+  for (let w = 0; w < 4; w++)
+    for (let m = 0; m < 12; m++) {
+      let total = 0;
+      for (
+        let n = w * 7 + 1;
+        n <=
+        (w === 3
+          ? new Date(Date.UTC(year, m + 1, 0)).getUTCDate()
+          : (w + 1) * 7);
+        n++
+      )
+        total +=
+          counts[new Date(Date.UTC(year, m, n)).toISOString().slice(0, 10)] ||
+          0;
+      heat +=
+        '<i style="opacity:' +
+        Math.min(1, 0.09 + total * 0.23) +
+        '" title="' +
+        (m + 1) +
+        "月 第" +
+        (w + 1) +
+        "段 · " +
+        total +
+        ' 条"></i>';
+    }
+  $("#heat").innerHTML = heat;
+}
+calendar();
+function moveAside() {
+  for (const [id, slot] of [
+    ["stats", "phoneStats"],
+    ["cal", "phoneCal"],
+  ])
+    $(mobile.matches ? "#" + slot : "#right").append($("#" + id));
+  frame.classList.remove("drawer");
+}
+moveAside();
+mobile.onchange = moveAside;
+$("#menu").onclick = () => frame.classList.add("drawer");
+$("#shade").onclick = () => frame.classList.remove("drawer");
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") frame.classList.remove("drawer");
+});
+let touch;
+document.addEventListener(
+  "touchstart",
+  (e) => {
+    touch = e.touches[0];
+  },
+  { passive: true },
+);
+document.addEventListener(
+  "touchend",
+  (e) => {
+    if (
+      !touch ||
+      !mobile.matches ||
+      frame.inert ||
+      $("dialog[open]") ||
+      e.target.closest("nav,pre,input,table")
+    )
+      return;
+    const dx = e.changedTouches[0].clientX - touch.clientX,
+      dy = e.changedTouches[0].clientY - touch.clientY;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.6)
+      frame.classList.toggle("drawer", dx > 0);
+  },
+  { passive: true },
+);
+const defaults = {
+  hue: site.hue,
+  mode: "自动",
+  layout: "双列",
+  border: false,
+  tint: true,
+  wall: "叠加",
+  fullscreen: "经典",
+  title: true,
+  wave: true,
+  blur: 2,
+  opacity: 48,
+  card: 94,
+  gradient: true,
+  petals: site.petals,
+  clicks: site.clicks,
+};
+let prefs = {
+  ...defaults,
+  ...JSON.parse(localStorage.getItem("appearance") || "{}"),
+};
+const dark = matchMedia("(prefers-color-scheme: dark)");
+function apply() {
+  root.classList.toggle(
+    "dark",
+    prefs.mode === "深色" || (prefs.mode === "自动" && dark.matches),
+  );
+  root.dataset.wall = prefs.wall;
+  root.classList.toggle("single", prefs.layout === "单列");
+  root.classList.toggle("tint", prefs.tint);
+  root.classList.toggle("border", prefs.border);
+  root.classList.toggle("gradient", prefs.gradient);
+  root.classList.toggle("waves", prefs.wave);
+  root.classList.toggle("large", prefs.fullscreen === "沉浸");
+  for (const [k, v] of Object.entries({
+    h: prefs.hue,
+    blur: prefs.blur + "px",
+    opacity: prefs.opacity + "%",
+    card: prefs.card + "%",
+  }))
+    root.style.setProperty("--" + k, v);
+  $("#hero").hidden = !prefs.title;
+  $("#petals").hidden = !prefs.petals || reduce.matches;
+  localStorage.setItem("appearance", JSON.stringify(prefs));
+}
+dark.onchange = apply;
+apply();
+const tabs = {
+  外观: {
+    mode: ["显示模式", "自动", "浅色", "深色"],
+    hue: ["主题色", 0, 360],
+    layout: ["卡片布局", "双列", "单列"],
+    tint: ["卡片跟随主题"],
+    border: ["卡片边框"],
+  },
+  壁纸: {
+    wall: ["壁纸模式", "横幅", "全屏", "叠加", "关闭"],
+    fullscreen: ["全屏布局", "经典", "沉浸"],
+    blur: ["背景模糊", 0, 20],
+    opacity: ["背景遮罩", 0, 100],
+    card: ["卡片不透明度", 30, 100],
+    title: ["横幅文字"],
+    wave: ["波浪动画"],
+  },
+  特效: { petals: ["樱花飘落"], clicks: ["点击特效"], gradient: ["渐变过渡"] },
+};
+function tab(name) {
+  $("#tabs").innerHTML = Object.keys(tabs)
+    .map(
+      (k) =>
+        '<button class="' +
+        (k === name ? "selected" : "") +
+        '">' +
+        k +
+        "</button>",
+    )
+    .join("");
+  $("#options").innerHTML = Object.entries(tabs[name])
+    .map(([k, [label, ...opts]]) => {
+      const control =
+        opts.length === 0
+          ? '<input type="checkbox" ' + (prefs[k] ? "checked" : "") + ">"
+          : typeof opts[0] === "number"
+            ? '<input type="range" min="' +
+              opts[0] +
+              '" max="' +
+              opts[1] +
+              '" value="' +
+              prefs[k] +
+              '">'
+            : "<select>" +
+              opts
+                .map(
+                  (v) =>
+                    "<option " +
+                    (prefs[k] === v ? "selected" : "") +
+                    ">" +
+                    v +
+                    "</option>",
+                )
+                .join("") +
+              "</select>";
+      return '<label data-key="' + k + '">' + label + control + "</label>";
+    })
+    .join("");
+}
+$("#options").oninput = (e) => {
+  const n = e.target,
+    k = n.closest("label").dataset.key;
+  prefs[k] =
+    n.type === "range" ? +n.value : n.type === "checkbox" ? n.checked : n.value;
+  apply();
+};
+$("#tabs").onclick = (e) => {
+  if (e.target.matches("button")) tab(e.target.textContent);
+};
+$("#reset").onclick = () => {
+  prefs = { ...defaults };
+  apply();
+  tab("外观");
+};
+$("#palette").onclick = () => {
+  tab("外观");
+  $("#prefs").showModal();
+};
+for (let i = 0; i < 22; i++) {
+  const leaf = document.createElement("i");
+  leaf.style.cssText =
+    "left:" +
+    Math.random() * 100 +
+    "%;animation-duration:" +
+    (10 + Math.random() * 14) +
+    "s;animation-delay:-" +
+    Math.random() * 24 +
+    "s";
+  $("#petals").append(leaf);
+}
+document.addEventListener("click", (e) => {
+  if (!prefs.clicks || reduce.matches) return;
+  const dot = document.createElement("i");
+  dot.className = "burst";
+  dot.style.left = e.clientX + "px";
+  dot.style.top = e.clientY + "px";
+  document.body.append(dot);
+  setTimeout(() => dot.remove(), 600);
+});
