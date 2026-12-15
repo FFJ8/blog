@@ -7,6 +7,8 @@ execFileSync(process.execPath, ["scripts/build.mjs", "--preview"], {
 });
 const media = JSON.parse(fs.readFileSync("src/media.json"));
 const types = {
+  ".svg": "image/svg+xml",
+  ".xml": "application/xml; charset=utf-8",
   ".html": "text/html; charset=utf-8",
   ".css": "text/css",
   ".js": "text/javascript",
@@ -42,3 +44,4 @@ createServer((req, res) => {
     res.end();
   }
 }).listen(4173, "127.0.0.1", () => console.log("http://127.0.0.1:4173"));
+

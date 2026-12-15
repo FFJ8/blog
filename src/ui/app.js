@@ -8,6 +8,16 @@ const esc = (s) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 const paths = {
+  records: "M2 19q3-6 6-1l2 1m0-1 1-5L19 5l4 4-8 8-5 1Zm7-11 4 4m-10 2 4 4",
+  study: "M4 3h16v18H4zM8 8h8M8 12h8M8 16h5",
+  projects:
+    "M8 13C11 5 16 3 21 3c0 5-2 10-10 13ZM9 10H5l-3 4h6m6 1v4l-4 3v-6M6 18l-3 3M16 8h.1",
+  dynamic: "M3 4h14v11H8l-5 3V4ZM20 9h1v12l-4-3h-6",
+  tools:
+    "M21 8a6 6 0 0 1-8 6L6 21a2.5 2.5 0 0 1-3-3l7-7a6 6 0 0 1 7-8l-4 4 4 4 4-4Z",
+  navigation: "M2 10 22 3l-7 18-5-7-8-4Zm8 4L22 3M10 14v6l3-2",
+  sun: "M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5",
+  moon: "M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z",
   home: "M3 10 12 3 21 10V21H15V14H9V21H3Z",
   menu: "M3 6H21M3 12H21M3 18H21",
   search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6",
@@ -163,7 +173,8 @@ function display() {
         '" href="' +
         href(k === "home" ? {} : { kind: k }) +
         '">' +
-        (k === "home" ? icon("home") : name) +
+        icon(k) +
+        name +
         "</a>",
     )
     .join("");
@@ -253,13 +264,37 @@ window.addEventListener("hashchange", () => {
 });
 center.onscroll = () => ($("#top").hidden = center.scrollTop < 120);
 $("#top").onclick = () => center.scrollTo({ top: 0, behavior: "smooth" });
-$("#search").onclick = () => {
-  $("#finder").showModal();
-  $("#query").focus();
+$("#year").textContent = date(Date.now()).slice(0, 4);
+const quick = $("#quick"),
+  matches = $("#matches");
+function lookup() {
+  renderMatches();
+  matches.hidden = !quick.value.trim();
+}
+quick.oninput = quick.onfocus = lookup;
+quick.onkeydown = (e) => {
+  if (e.key === "Escape") {
+    matches.hidden = true;
+    quick.blur();
+  }
+  if (e.key === "Enter" || e.key === "ArrowDown") {
+    e.preventDefault();
+    matches.querySelector("a")?.focus();
+  }
 };
-$("#query").oninput = () => {
-  const term = $("#query").value.trim().toLowerCase();
-  $("#results").innerHTML = term
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest("#search")) matches.hidden = true;
+});
+$("#search").addEventListener("focusout", (e) => {
+  if (!$("#search").contains(e.relatedTarget)) matches.hidden = true;
+});
+$("#theme").onclick = () => {
+  prefs.mode = root.classList.contains("dark") ? "浅色" : "深色";
+  apply();
+};
+function renderMatches() {
+  const term = quick.value.trim().toLowerCase();
+  matches.innerHTML = term
     ? entries
         .filter((p) =>
           [p.title, p.description, p.text, p.category, ...p.tags]
@@ -281,7 +316,7 @@ $("#query").oninput = () => {
         )
         .join("") || "没有匹配的内容"
     : "";
-};
+}
 document.querySelectorAll("dialog").forEach(
   (d) =>
     (d.onclick = (e) => {
@@ -479,6 +514,9 @@ function apply() {
     "dark",
     prefs.mode === "深色" || (prefs.mode === "自动" && dark.matches),
   );
+  const night = root.classList.contains("dark");
+  $("#theme").innerHTML = icon(night ? "moon" : "sun");
+  $("#theme").title = night ? "切换至浅色" : "切换至深色";
   root.dataset.wall = prefs.wall;
   root.classList.toggle("single", prefs.layout === "单列");
   root.classList.toggle("tint", prefs.tint);

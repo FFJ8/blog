@@ -207,3 +207,106 @@ put(
   JSON.stringify({ version: 1, include: ["/media/*"], exclude: [] }),
 );
 console.log(entries.length + " 条内容，输出至 " + out);
+
+// 订阅与站点地图只读取公开内容
+const origin = "https://jjyxw.top/";
+const xml = (v) => md.utils.escapeHtml(String(v));
+const title = xml(site.name);
+const iso = (t) => new Date(t).toISOString();
+const items = entries
+  .filter((p) => !p.draft)
+  .sort((a, b) => b.published - a.published);
+const addr = (p) => xml(new URL(p.route, origin).href);
+const caption = (p) =>
+  xml(
+    p.title ||
+      p.description.slice(0, 60) ||
+      names[p.kind] + " · " + iso(p.published).slice(0, 10),
+  );
+const declaration = '<?xml version="1.0" encoding="UTF-8"?>\n';
+put(
+  "rss.xml",
+  declaration +
+    '<rss version="2.0"><channel><title>' +
+    title +
+    "</title><link>" +
+    origin +
+    "</link><description>" +
+    title +
+    " · 最新内容</description>" +
+    items
+      .map(
+        (p) =>
+          "<item><title>" +
+          caption(p) +
+          "</title><link>" +
+          addr(p) +
+          "</link><guid>" +
+          addr(p) +
+          "</guid><pubDate>" +
+          new Date(p.published).toUTCString() +
+          "</pubDate><description>" +
+          xml(p.description) +
+          "</description></item>",
+      )
+      .join("") +
+    "</channel></rss>",
+);
+const updated = items.reduce(
+  (v, p) => Math.max(v, p.updated),
+  Date.parse(site.started),
+);
+put(
+  "atom.xml",
+  declaration +
+    '<feed xmlns="http://www.w3.org/2005/Atom"><title>' +
+    title +
+    "</title><id>" +
+    origin +
+    "</id><author><name>" +
+    title +
+    "</name></author><updated>" +
+    iso(updated) +
+    '</updated><link rel="self" href="' +
+    origin +
+    'atom.xml"/><link href="' +
+    origin +
+    '"/>' +
+    items
+      .map(
+        (p) =>
+          "<entry><title>" +
+          caption(p) +
+          "</title><id>" +
+          addr(p) +
+          '</id><link href="' +
+          addr(p) +
+          '"/><updated>' +
+          iso(p.updated) +
+          "</updated><published>" +
+          iso(p.published) +
+          "</published><summary>" +
+          xml(p.description) +
+          "</summary></entry>",
+      )
+      .join("") +
+    "</feed>",
+);
+put(
+  "sitemap.xml",
+  declaration +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>' +
+    origin +
+    "</loc></url>" +
+    items
+      .map(
+        (p) =>
+          "<url><loc>" +
+          addr(p) +
+          "</loc><lastmod>" +
+          iso(p.updated) +
+          "</lastmod></url>",
+      )
+      .join("") +
+    "</urlset>",
+);
