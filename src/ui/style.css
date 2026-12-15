@@ -1027,3 +1027,9 @@ input[type="checkbox"] {
     gap: 5px;
   }
 }
+@media (max-width: 960px) {
+  main,
+  #shade {
+    touch-action: pan-y pinch-zoom;
+  }
+}

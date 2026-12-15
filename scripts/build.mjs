@@ -28,6 +28,10 @@ function url(v, dir = "") {
   let file = decodeURI(v);
   if (!file.startsWith("/")) file = path.posix.resolve("/" + dir, file);
   if (media[file]) return "/media/" + media[file];
+  if (preview && file.startsWith("/images/") && fs.existsSync("." + file)) {
+    put(file, fs.readFileSync("." + file));
+    return encodeURI(file);
+  }
   if (file.startsWith("/images/"))
     throw Error("请先上传图片 " + file + " (npm run media)");
   if (file.startsWith("/src/content/")) {
@@ -151,6 +155,7 @@ for (const kind in names) {
       title: p.title || "",
       description: p.description || text.slice(0, 130),
       text,
+      autoCover: !p.image,
       image: p.image
         ? url(p.image, dir)
         : html.match(/<img[^>]*src="([^"]+)"/)?.[1],

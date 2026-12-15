@@ -76,13 +76,14 @@ const href = (params) => "/#" + new URLSearchParams(params);
 const pill = (text, obj) =>
   '<a class="tag" href="' + href(obj) + '">' + esc(text) + "</a>";
 function card(p, full = false) {
-  const cover = p.image
-    ? '<img class="cover" src="' +
-      esc(p.image) +
-      '" alt="' +
-      esc(p.title) +
-      '">'
-    : "";
+  const cover =
+    p.image && !(full && p.autoCover)
+      ? '<img class="cover" src="' +
+        esc(p.image) +
+        '" alt="' +
+        esc(p.title) +
+        '">'
+      : "";
   const status = p.status
     ? '<span class="badge ' +
       (Object.hasOwn(statusMap, p.status) ? p.status : "") +
