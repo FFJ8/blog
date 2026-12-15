@@ -1,4 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<defs><path id="p" d="M32 33C27 29 18 24 19 13C20 -2 44 -2 45 13C46 24 37 29 32 33Z"/></defs>
-<g fill="#dc2442"><use href="#p" transform="rotate(0 32 33)"/><use href="#p" transform="rotate(72 32 33)"/><use href="#p" transform="rotate(144 32 33)"/><use href="#p" transform="rotate(216 32 33)"/><use href="#p" transform="rotate(288 32 33)"/></g>
-<g fill="#ffdf86"><circle cx="32" cy="33" r="4"/><g transform="rotate(0 32 33)"><path d="M31 33h2V22h-2z"/><circle cx="32" cy="22" r="2.4"/></g><g transform="rotate(72 32 33)"><path d="M31 33h2V22h-2z"/><circle cx="32" cy="22" r="2.4"/></g><g transform="rotate(144 32 33)"><path d="M31 33h2V22h-2z"/><circle cx="32" cy="22" r="2.4"/></g><g transform="rotate(216 32 33)"><path d="M31 33h2V22h-2z"/><circle cx="32" cy="22" r="2.4"/></g><g transform="rotate(288 32 33)"><path d="M31 33h2V22h-2z"/><circle cx="32" cy="22" r="2.4"/></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<defs>
+ <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff6677"/><stop offset="1" stop-color="#e92542"/></linearGradient>
+ <g id="petal">
+  <path fill="url(#red)" stroke="#ffb9b5" stroke-width="1.3" d="M49 55C30 44 18 20 43 3L49 10 52 2C74 7 79 31 49 55Z"/>
+ </g>
+ <g id="stamen" fill="#fff2c9"><path d="M49 53Q51 45 47 31Q54 42 51 53Z"/><ellipse cx="47" cy="31" rx="1.6" ry="3" transform="rotate(-20 47 31)"/><path d="M52 51Q56 39 59 38Q60 41 52 51"/></g>
+</defs>
+<g transform="rotate(-8 50 52)">
+<use href="#petal" transform="rotate(0 50 52)"/>
+<use href="#petal" transform="rotate(72 50 52)"/>
+<use href="#petal" transform="rotate(144 50 52)"/>
+<use href="#petal" transform="rotate(216 50 52)"/>
+<use href="#petal" transform="rotate(288 50 52)"/>
+<use href="#stamen" transform="rotate(0 50 52)"/>
+<use href="#stamen" transform="rotate(72 50 52)"/>
+<use href="#stamen" transform="rotate(144 50 52)"/>
+<use href="#stamen" transform="rotate(216 50 52)"/>
+<use href="#stamen" transform="rotate(288 50 52)"/>
+<circle cx="50" cy="52" r="7" fill="#fb4158" stroke="#ffebc1" stroke-width="2.4"/><circle cx="50" cy="52" r="2" fill="#ffebc1"/>
+</g></svg>

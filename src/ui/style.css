@@ -429,46 +429,159 @@ small {
 }
 #hero {
   display: none;
-  text-align: center;
-  color: white;
   position: relative;
   overflow: hidden;
-  text-shadow: 0 2px 12px #0007;
+  color: white;
+  text-align: center;
+  background:
+    linear-gradient(#09192f38, #09192f44),
+    var(--wall) center/cover;
+  height: clamp(340px, 65dvh, 880px);
+  padding: var(--head) 12px 45px;
   place-content: center;
-  border-radius: var(--radius);
-  margin-bottom: var(--gap);
-  min-height: 200px;
+  justify-items: center;
+  text-shadow: 0 3px 18px #09192f99;
+  margin-bottom: calc(-1 * var(--head) - var(--gap) - 18px);
 }
-[data-wall="横幅"] #hero,
-[data-wall="全屏"] #hero {
+:root {
+  --head: 68px;
+}
+@media (max-width: 960px) {
+  :root {
+    --head: 102px;
+  }
+}
+.open.landing {
+  overflow-y: auto;
+  overflow-x: clip;
+}
+.open.landing:has(.drawer) {
+  overflow: hidden;
+}
+:root:is([data-wall="横幅"], [data-wall="全屏"]) .open.landing #hero {
   display: grid;
-  background: center/cover;
 }
-[data-wall="横幅"] #hero {
-  background-image: linear-gradient(#0002, #0004), var(--wall);
+[data-wall="全屏"] #hero {
+  height: 82dvh;
 }
 .large[data-wall="全屏"] #hero {
-  min-height: 55vh;
+  height: 100dvh;
 }
-.waves #hero:after {
-  content: "";
+#hero.no-title > :not(.surf) {
+  visibility: hidden;
+}
+#hero h1 {
+  font-size: clamp(2.1rem, 4.5vw, 4.65rem);
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+}
+#hero p,
+#sub {
+  min-height: 1.65em;
+}
+#hero p {
+  font-size: clamp(0.94rem, 1.55vw, 1.5rem);
+  margin: 12px 0 18px;
+}
+.hero-links {
+  display: flex;
+  gap: 12px;
+}
+.hero-links a {
+  padding: 8px 18px;
+  border-radius: 28px;
+  background: #ffffff24;
+  border: 1px solid #fff5;
+  backdrop-filter: blur(8px);
+  gap: 9px;
+}
+.hero-links a:hover {
+  background: #fffe;
+  color: var(--ink);
+  text-shadow: none;
+}
+.hero-links span {
+  display: flex;
+}
+.hero-links svg {
+  width: 18px;
+  height: 18px;
+}
+#hero .surf {
   position: absolute;
-  bottom: -35px;
-  left: -10%;
-  width: 120%;
-  height: 55px;
-  border-radius: 52%;
-  background: #fff6;
-  animation: wave 5s ease-in-out infinite alternate;
+  bottom: -1px;
+  width: 125%;
+  left: -12%;
+  height: clamp(62px, 12dvh, 142px);
+  fill: var(--base);
+  stroke: none;
+  pointer-events: none;
 }
-@keyframes wave {
+.waves .surf path {
+  animation: swell 9s ease-in-out infinite alternate;
+}
+.waves .surf path:nth-child(2) {
+  animation-delay: -5s;
+  animation-duration: 7s;
+}
+.waves .surf path:nth-child(3) {
+  animation-delay: -3s;
+  animation-duration: 12s;
+}
+@keyframes swell {
   from {
-    transform: rotate(-2deg);
+    transform: translateX(-110px);
   }
   to {
-    transform: rotate(2deg);
+    transform: translateX(110px);
   }
 }
+#frame header.panel {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  translate: -50% 0;
+  height: var(--head);
+  width: min(96%, 1580px);
+  padding-inline: 1.5vw;
+}
+#frame main {
+  grid-area: 2/2;
+  overscroll-behavior-y: auto;
+}
+#right {
+  overscroll-behavior-y: auto;
+}
+@media (min-width: 961px) {
+  #left {
+    overscroll-behavior-y: auto;
+  }
+}
+@media (max-width: 960px) {
+  #frame main {
+    grid-area: 2/1;
+  }
+  #frame header.panel {
+    width: 100%;
+  }
+  #hero {
+    height: max(400px, 61dvh);
+    padding-bottom: 52px;
+    touch-action: pan-y pinch-zoom;
+  }
+  .hero-links a {
+    font-size: 14px;
+    padding: 6px 13px;
+  }
+}
+@media (max-width: 410px) {
+  #hero p,
+  #sub {
+    min-height: 3.2em;
+    max-width: 92vw;
+  }
+}
+
 #filters:not(:empty),
 #pages:not(:empty) {
   padding: 6px;

@@ -55,11 +55,37 @@ const stamp = (t) =>
 const center = $("#center"),
   frame = $("#frame");
 $("#headline").textContent = $("#hero h1").textContent = site.banner[0];
-$("#sub").textContent = $("#hero p").textContent = site.banner[1];
+
+const lines = [site.banner[1]].flat().filter(Boolean);
+function subtitle(value) {
+  $("#sub").textContent = $("#hero p").textContent = value;
+}
+if (lines.length && !reduce.matches) {
+  let line = 0,
+    n = 0,
+    back = false;
+  function type() {
+    const chars = Array.from(lines[line]);
+    n += back ? -1 : 1;
+    subtitle(chars.slice(0, n).join(""));
+    if (n === chars.length) {
+      back = true;
+      setTimeout(type, 2000);
+      return;
+    }
+    if (n === 0) {
+      line = (line + 1) % lines.length;
+      back = false;
+    }
+    setTimeout(type, back ? 50 : 100);
+  }
+  type();
+} else subtitle(lines[0] || "");
+
 $("#bio").textContent = site.bio;
 $("#notice").textContent = site.announcement;
-$("#github").href = site.github;
-$("#email").href = "mailto:" + site.email;
+$("#repo").href = $("#github").href = site.github;
+$("#mail").href = $("#email").href = "mailto:" + site.email;
 function enter() {
   frame.inert = false;
   document.body.classList.add("open");
@@ -163,6 +189,10 @@ function display() {
     tag = q.get("tag"),
     status = q.get("status");
   const active = detail?.kind || kind;
+  document.body.classList.toggle(
+    "landing",
+    !detail && !kind && !tag && !category,
+  );
   $("#nav").innerHTML = Object.entries({ home: "首页", ...names })
     .map(
       ([k, name]) =>
@@ -260,10 +290,20 @@ function display() {
 }
 display();
 window.addEventListener("hashchange", () => {
-  if (!detail) display();
+  if (!detail) {
+    display();
+    window.scrollTo(0, location.hash.includes("page=") ? frame.offsetTop : 0);
+  }
 });
-center.onscroll = () => ($("#top").hidden = center.scrollTop < 120);
-$("#top").onclick = () => center.scrollTo({ top: 0, behavior: "smooth" });
+window.onscroll = center.onscroll = () =>
+  ($("#top").hidden = center.scrollTop + scrollY < 120);
+$("#top").onclick = () => {
+  for (const el of [window, center])
+    el.scrollTo({ top: 0, behavior: reduce.matches ? "auto" : "smooth" });
+};
+$("#nav").addEventListener("click", (e) => {
+  if (e.target.closest("a")?.getAttribute("href") === "/#") $("#top").click();
+});
 $("#year").textContent = date(Date.now()).slice(0, 4);
 const quick = $("#quick"),
   matches = $("#matches");
@@ -493,7 +533,7 @@ const defaults = {
   layout: "双列",
   border: false,
   tint: true,
-  wall: "叠加",
+  wall: "横幅",
   fullscreen: "经典",
   title: true,
   wave: true,
@@ -508,6 +548,10 @@ let prefs = {
   ...defaults,
   ...JSON.parse(localStorage.getItem("appearance") || "{}"),
 };
+if (!prefs.bannerVersion) {
+  prefs.bannerVersion = 1;
+  if (prefs.wall === "叠加") prefs.wall = "横幅";
+}
 const dark = matchMedia("(prefers-color-scheme: dark)");
 function apply() {
   root.classList.toggle(
@@ -531,7 +575,7 @@ function apply() {
     card: prefs.card + "%",
   }))
     root.style.setProperty("--" + k, v);
-  $("#hero").hidden = !prefs.title;
+  $("#hero").classList.toggle("no-title", !prefs.title);
   $("#petals").hidden = !prefs.petals || reduce.matches;
   localStorage.setItem("appearance", JSON.stringify(prefs));
 }

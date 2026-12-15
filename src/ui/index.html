@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SITE_NAME</title><link rel="icon" type="image/svg+xml" href="/plum.svg"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="alternate" type="application/atom+xml" href="/atom.xml">
+<title>SITE_NAME</title><link rel="icon" type="image/svg+xml" href="/plum.svg?v=2"><link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="alternate" type="application/atom+xml" href="/atom.xml">
 <link rel="preload" as="image" href="WALLPAPER">
 <link rel="stylesheet" href="/style.css"><script defer src="/data.js"></script><script defer src="/app.js"></script>
 </head><body>
@@ -15,10 +15,19 @@
     </button>
   </div>
 </section>
+<section id="hero">
+ <h1></h1><p></p>
+ <div class="hero-links"><a id="repo" target="_blank" rel="noopener"><span data-icon="github"></span>GitHub</a><a id="mail"><span data-icon="email"></span>Email</a></div>
+ <svg class="surf" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+ <path d="M0 28 Q300 -22 730 64 T1440 35V120H0Z" opacity=".28"/>
+ <path d="M0 46 Q370 15 760 68 T1440 56V120H0Z" opacity=".55"/>
+ <path d="M0 63 Q410 126 820 79 T1440 65V120H0Z"/>
+ </svg>
+</section>
 <div id="frame" inert>
 <header class="panel">
  <button class="mobile" id="menu" data-icon="menu" aria-label="打开侧栏"></button>
- <a class="brand" href="/#"><img width="29" height="29" src="/plum.svg" alt="">SITE_NAME</a><nav id="nav"></nav>
+ <a class="brand" href="/#"><img width="29" height="29" src="/plum.svg?v=2" alt="">SITE_NAME</a><nav id="nav"></nav>
  <div id="search"><span data-icon="search"></span><input type="search" id="quick" placeholder="搜索" aria-label="搜索" autocomplete="off"><span id="matches" hidden></span></div>
  <button id="palette" data-icon="palette" aria-label="调色板"></button>
 <button id="theme" aria-label="切换明暗"></button></header>
@@ -32,7 +41,7 @@
  <details><summary>时空</summary><div id="phoneCal"></div></details></details>
 </aside>
 <main id="center">
- <div id="hero"><h1></h1><p></p></div>
+
  <section id="list"><div id="filters"></div><div id="grid"></div><div id="pages"></div></section>
  <article class="panel" hidden><div id="meta"></div><div id="body"><!--body--></div></article>
 <footer><div>© <span id="year"></span> SITE_NAME. All Rights Reserved. <span class="feeds"> / <a href="/rss.xml">RSS</a> / <a href="/atom.xml">Atom</a> / <a href="/sitemap.xml">Sitemap</a></span></div><div>Hosted on <a href="https://pages.cloudflare.com/">Cloudflare Pages</a> · 设计参考 <a href="https://github.com/CuteLeaf/Firefly">Firefly</a></div></footer></main>
