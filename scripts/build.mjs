@@ -107,6 +107,11 @@ const entries = [],
   bodies = new Map();
 fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync("public", out, { recursive: true });
+// Only the single-thread encoder runs in the image tool's dedicated worker.
+for (const file of ["meta.js", "codec/enc/avif_enc.js", "codec/enc/avif_enc.wasm", "LICENSE"]) {
+  put("tools/avif/" + path.basename(file), fs.readFileSync("node_modules/@jsquash/avif/" + file));
+}
+
 site.avatar = url(site.avatar);
 site.background = url(site.background);
 for (const kind in names) {

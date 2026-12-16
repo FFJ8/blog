@@ -1,0 +1,73 @@
+---
+title: "图片转 WebP / AVIF"
+published: 2026-12-16
+description: "支持图片转换为 WebP、AVIF 格式，自定义压缩质量，所有操作均在本地完成。"
+category: "图片处理"
+tags: ["WebP", "AVIF", "图片转换", "压缩"]
+draft: false
+order: 1
+---
+
+## 图片转 WebP / AVIF
+
+支持 JPG、PNG、WebP、AVIF 图片格式转换。
+
+所有图片均在浏览器本地处理，保护您的隐私。
+
+<link rel="stylesheet" href="/tools/webp.css" />
+<div id="webp-tool">
+
+  <h3>选择图片</h3>
+
+  <input
+    type="file"
+    id="webp-input" aria-label="选择图片"
+    accept="image/png,image/jpeg,image/webp,image/avif"
+    multiple
+  />
+
+<h3>输出格式</h3>
+
+<div className="format-options">
+  <label>
+    <input
+      type="radio"
+      name="output-format"
+      value="webp"
+      checked
+    />
+    WebP
+  </label>
+
+  <label>
+    <input
+      type="radio"
+      name="output-format"
+      value="avif"
+    />
+    AVIF
+  </label>
+</div>
+  <h3>压缩质量</h3>
+
+  <input
+    type="range"
+    id="webp-quality" aria-label="压缩质量"
+    min="1"
+    max="100"
+    defaultValue="80"
+  />
+
+  <span id="webp-value">80%</span>
+
+
+
+  <button id="webp-convert">
+    开始转换
+  </button>
+
+  <div id="webp-results" aria-live="polite"></div>
+
+</div>
+
+<script src="/tools/webp.js" defer></script>

@@ -7,6 +7,7 @@ execFileSync(process.execPath, ["scripts/build.mjs", "--preview"], {
 });
 const media = JSON.parse(fs.readFileSync("src/media.json"));
 const types = {
+  ".wasm": "application/wasm",
   ".svg": "image/svg+xml",
   ".xml": "application/xml; charset=utf-8",
   ".html": "text/html; charset=utf-8",
