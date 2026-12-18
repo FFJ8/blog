@@ -1,0 +1,107 @@
+#rz {
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+#rz .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+#rzdrop,
+#rz .result {
+  display: block;
+  background: var(--pale);
+  border-radius: 16px;
+  padding: 16px;
+  color: var(--ink);
+}
+#rzdrop {
+  position: relative;
+  text-align: center;
+  border: 2px dashed var(--accent);
+  padding: 32px 8px;
+  font-weight: 600;
+}
+#rzdrop small,
+#rz strong {
+  display: block;
+}
+#rzfiles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+#rzdrop:focus-within,
+#rzdrop.over {
+  outline: 2px solid var(--ink);
+}
+#rz .result {
+  display: flex;
+  text-align: center;
+}
+#rz .result span {
+  flex: auto;
+  font-size: 13px;
+}
+#rzlist {
+  max-height: 110px;
+  overflow: auto;
+  white-space: pre-line;
+}
+#rzrange,
+#rzprogress {
+  width: 100%;
+  accent-color: var(--accent);
+  margin: 0;
+}
+#rznum,
+#rz button,
+#rzsave {
+  background: var(--pale);
+  color: var(--ink);
+  padding: 9px;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  border: 0;
+}
+#rznum {
+  width: 96px;
+  text-align: center;
+}
+#rz button,
+#rzsave {
+  flex: auto;
+  font-weight: bold;
+  text-align: center;
+  cursor: pointer;
+}
+#rz #rzstart,
+#rz #rzsave {
+  background: var(--ink);
+  color: var(--paper);
+}
+#rz button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#rz [hidden] {
+  display: none;
+}
+#rz p a {
+  color: var(--ink);
+  text-decoration: underline;
+}
+#rzmsg {
+  font-size: 14px;
+}
+#rz h3 {
+  margin-top: 26px;
+}

@@ -1,0 +1,29 @@
+---
+title: "反向压缩"
+published: 2026-12-18
+description: "把文件打包成更大的 ZIP，解压后还原原文件。"
+category: "实用工具"
+tags: ["ZIP", "反向压缩"]
+order: 1
+---
+
+<link rel="stylesheet" href="/tools/reverse-zip.css" />
+<div id="rz">
+  <label id="rzdrop">
+    <span>点击选择文件，或将文件拖到这里</span>
+    <small>支持多选 · 仅在本机处理</small>
+    <input id="rzfiles" type="file" multiple />
+  </label>
+  <div id="rzlist"></div>
+  <div className="row"><label htmlFor="rznum">目标比例 (%)</label><input type="number" id="rznum" min="100" max="28950" defaultValue="300" /></div>
+  <input type="range" id="rzrange" aria-label="目标比例" min="100" max="28950" defaultValue="300" />
+  <div className="row">{[300,1000,10000,28950].map(n=><button key={n} data-ratio={n}>{n===28950?'最大':n+'%'}</button>)}</div>
+  <div className="row result"><span>原始大小<strong id="rzraw">—</strong></span><span>预计 ZIP<strong id="rzsize">—</strong></span><span>实际比例<strong id="rzratio">—</strong></span></div>
+  <progress max="100" value="0" id="rzprogress" aria-label="打包进度"></progress>
+  <div id="rzmsg" role="status"></div>
+  <div className="row"><button id="rzstart" disabled>生成 ZIP</button><button id="rzstop" disabled>取消</button><a hidden id="rzsave" download="反向压缩.zip">下载 ZIP</a></div>
+  <h3>为什么越压越大？</h3>
+  <p>灵感来自 <a href="https://github.com/Henglie/Evihcra" target="_blank" rel="noopener noreferrer">不压缩包 Evihcra ↗ GitHub</a>。本页用 JavaScript 独立实现 ZIP 版。通过把数据拆成小块，反复写入标准 DEFLATE 编码表来增加体积，普通解压软件即可还原文件。</p>
+  <p>300% 表示目标大小为原来的 3 倍。最大档每个字节单独编码，约为原来的 289.5 倍。编码块和 ZIP 目录会影响实际比例，尤其是小文件。为控制浏览器内存占用，单次输出上限为 256 MiB。</p>
+</div>
+<script type="module" src="/tools/reverse-zip.js"></script>
