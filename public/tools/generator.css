@@ -1,0 +1,166 @@
+#gen {
+  font-size: 14px;
+  line-height: 1.55;
+  --edge: color-mix(in srgb, var(--ink) 16%, transparent);
+  --surface: color-mix(in srgb, var(--paper) 80%, var(--pale));
+}
+#gen :is(input, textarea, select) {
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 9px;
+  min-width: 0;
+  width: 100%;
+  margin: 5px 0 0;
+  display: block;
+}
+#gen textarea {
+  resize: vertical;
+}
+#gen :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent);
+}
+#gen label {
+  display: block;
+  font-weight: 550;
+  min-width: 0;
+}
+#gen :is(input, textarea, select) {
+  font-weight: 400;
+}
+#gen .tick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+}
+#gen input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
+#gen input[type="range"] {
+  padding: 0;
+  border: 0;
+}
+#gen input[type="color"] {
+  padding: 3px;
+  height: 36px;
+}
+#gen output {
+  float: right;
+  color: var(--ink);
+}
+#gen .gtabs,
+#gen .pair,
+#gqr {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+#gen .gtabs {
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--surface);
+  border-radius: 14px;
+  padding: 5px;
+  gap: 4px;
+  margin-bottom: 20px;
+}
+#gen button {
+  padding: 10px 12px;
+  font-weight: 600;
+  background: var(--pale);
+  color: var(--ink);
+  font-size: 14px;
+}
+#gen .gtabs button {
+  background: none;
+  color: var(--soft);
+  padding: 10px 0;
+}
+#gen button[aria-pressed="true"],
+#gen #make,
+#gen #gpng {
+  background: var(--ink);
+  color: var(--paper);
+}
+#gen button:hover {
+  filter: brightness(0.94);
+}
+#gen button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+#gen .fields,
+#gwifi,
+#gnum,
+#guid,
+#gbatch,
+.proof {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 13px;
+  min-width: 0;
+}
+#gbatch {
+  margin-top: 16px;
+}
+#gen .proof {
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+  border: 1px solid var(--edge);
+}
+#gen .tile {
+  width: min(100%, 280px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  margin: auto;
+  background: repeating-conic-gradient(#fff 0 25%, #f0f0f0 0 50%) 0/18px 18px;
+  border-radius: 10px;
+  color: #50635f;
+  overflow: hidden;
+}
+#gcanvas {
+  width: 100%;
+  display: block;
+}
+#gempty {
+  background: white;
+  padding: 6px 14px;
+  border-radius: 16px;
+}
+#gen .gactions {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+#gen .gactions button {
+  font-size: 13px;
+  padding: 8px 10px;
+}
+#gmsg:not(:empty) {
+  margin-top: 12px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--pale);
+  border-radius: 10px;
+  padding: 8px;
+}
+@media (max-width: 1150px) and (min-width: 961px), (max-width: 650px) {
+  #gqr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #gen .proof {
+    padding: 12px;
+  }
+  #gen .pair {
+    gap: 8px;
+  }
+}

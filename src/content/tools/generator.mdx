@@ -1,0 +1,55 @@
+---
+title: "生成器"
+published: 2026-12-18
+description: "把文字、网址或 Wi-Fi 信息转成二维码，批量生成随机数和 UUID。所有输入仅在本机处理。"
+category: "实用工具"
+tags: ["二维码", "随机数", "UUID"]
+order: 2
+---
+
+<link rel="stylesheet" href="/tools/generator.css" />
+<div id="gen">
+  <div className="gtabs" role="group" aria-label="生成类型">
+    <button data-page="qr" aria-pressed="true">二维码</button>
+    <button data-page="num" aria-pressed="false">随机数</button>
+    <button data-page="uid" aria-pressed="false">UUID</button>
+  </div>
+  <section id="gqr">
+    <div className="fields">
+      <label>内容类型<select id="gtype"><option value="text">文本</option><option value="url">网址</option><option value="wifi">Wi-Fi</option></select></label>
+      <textarea id="gtext" rows="3" aria-label="二维码内容" placeholder="输入文字，即时预览" maxLength="3000"></textarea>
+      <div id="gwifi" hidden>
+        <label>网络名称<input id="ssid" autoComplete="off" /></label>
+        <label>加密方式<select id="auth"><option value="WPA">WPA / WPA2</option><option>WEP</option><option value="nopass">开放网络</option></select></label>
+        <label id="passrow">密码<input type="password" id="wpwd" autoComplete="off" /></label>
+        <small>扫码者能读取密码，请谨慎分享。</small>
+      </div>
+      <label>尺寸 <output id="gpx">512 px</output><input type="range" id="gsize" min="128" max="2048" step="32" value="512"/></label>
+      <div className="pair"><label>前景色<input type="color" id="gfg" value="#15242b"/></label><label>背景色<input type="color" id="gbg" value="#ffffff"/></label></div>
+      <div className="pair"><label className="tick"><input id="clearbg" type="checkbox"/>透明背景</label><label>容错<select id="gecc"><option>L</option><option selected>M</option><option>Q</option><option>H</option></select></label></div>
+      <label>中心 Logo（可选）<input type="file" id="glogo" accept="image/png,image/jpeg,image/webp,image/avif"/></label>
+      <button id="unlogo" hidden>移除 Logo</button>
+    </div>
+    <div className="proof">
+      <div className="tile"><canvas id="gcanvas" width="512" height="512" hidden></canvas><span id="gempty">等待输入</span></div>
+      <small id="gnote" role="status"></small>
+      <div className="gactions"><button id="gpng">下载 PNG</button><button id="gsvg">下载 SVG</button><button id="gcopy">复制图片</button></div>
+    </div>
+  </section>
+  <section id="gnum" hidden>
+    <div className="pair"><label>最小值<input type="number" id="gmin" value="1" step="any"/></label><label>最大值<input type="number" id="gmax" value="100" step="any"/></label></div>
+    <div className="pair"><label>生成数量<input type="number" id="ncount" min="1" max="10000" value="5"/></label><label>小数位数<input type="number" id="digits" min="0" max="6" value="0"/></label></div>
+    <div className="pair"><label className="tick"><input id="repeat" type="checkbox" checked/>允许重复</label><label>排序<select id="sortnum"><option value="0">不排序</option><option value="1">升序</option><option value="-1">降序</option></select></label></div>
+  </section>
+  <section id="guid" hidden>
+    <label>UUID v4 数量<input type="number" id="ucount" min="1" max="10000" value="1"/></label>
+    <div className="pair"><label className="tick"><input type="checkbox" id="upper"/>大写字母</label><label className="tick"><input type="checkbox" id="hyphen" checked/>保留连字符</label></div>
+  </section>
+  <div id="gbatch" hidden>
+    <button id="make">生成</button>
+    <textarea id="gout" aria-label="生成结果" rows="6" readOnly placeholder="生成结果将显示在这里"></textarea>
+    <div className="gactions"><button id="copytext">复制结果</button><button id="savetxt">下载 TXT</button></div>
+  </div>
+  <div id="gmsg" role="status"></div>
+</div>
+<script type="module" src="/tools/generator.js"></script>
