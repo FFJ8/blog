@@ -8,6 +8,13 @@ const esc = (s) =>
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
 const paths = {
+  photo: "M3 4H21V20H3ZM4 18l5-6 4 4 3-4 5 6M15 8h.5",
+  flower:
+    "M12 6C6-2 2 7 7 10 0 11 3 19 9 16 6 23 18 23 15 16 22 20 24 11 17 10 22 5 16 0 12 6ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  grid: "M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z",
+  list: "M4 6H20M4 12H20M4 18H20",
+  frame: "M3 3H21V21H3ZM8 8h.1M16 8h.1M8 16h.1M16 16h.1",
+  wave: "M2 9Q7 5 12 9T22 9M2 16Q7 12 12 16T22 16",
   records: "M2 19q3-6 6-1l2 1m0-1 1-5L19 5l4 4-8 8-5 1Zm7-11 4 4m-10 2 4 4",
   study: "M4 3h16v18H4zM8 8h8M8 12h8M8 16h5",
   projects:
@@ -113,7 +120,7 @@ const pill = (text, obj) =>
   '<a class="tag" href="' + href(obj) + '">' + esc(text) + "</a>";
 function card(p, full = false) {
   const cover =
-    p.image && !(full && p.autoCover)
+    p.image && !full
       ? '<img class="cover" src="' +
         esc(p.image) +
         '" alt="' +
@@ -357,22 +364,6 @@ function renderMatches() {
         .join("") || "没有匹配的内容"
     : "";
 }
-document.querySelectorAll("dialog").forEach(
-  (d) =>
-    (d.onclick = (e) => {
-      if (e.target === d) {
-        const r = d.getBoundingClientRect();
-        if (
-          e.clientX < r.left ||
-          e.clientX > r.right ||
-          e.clientY < r.top ||
-          e.clientY > r.bottom
-        )
-          d.close();
-      }
-    }),
-);
-
 const live = entries.filter((p) => !p.draft);
 const latest = live.reduce((a, p) => Math.max(a, p.updated), 0);
 $("#numbers").innerHTML = [
@@ -516,7 +507,7 @@ document.addEventListener(
       !touch ||
       !mobile.matches ||
       frame.inert ||
-      $("dialog[open]") ||
+      $("#prefs:popover-open") ||
       e.target.closest("nav,pre,input,table")
     )
       return;
@@ -548,6 +539,8 @@ let prefs = {
   ...defaults,
   ...JSON.parse(localStorage.getItem("appearance") || "{}"),
 };
+if (!prefs.hueVersion && prefs.hue === 165) prefs.hue = defaults.hue;
+prefs.hueVersion = 1;
 if (!prefs.bannerVersion) {
   prefs.bannerVersion = 1;
   if (prefs.wall === "叠加") prefs.wall = "横幅";
@@ -584,10 +577,10 @@ apply();
 const tabs = {
   外观: {
     mode: ["显示模式", "自动", "浅色", "深色"],
-    hue: ["主题色", 0, 360],
-    layout: ["卡片布局", "双列", "单列"],
-    tint: ["卡片跟随主题"],
-    border: ["卡片边框"],
+    hue: ["主题色相", 0, 360],
+    layout: ["卡片布局", "单列", "双列"],
+    tint: ["卡片跟随主题色"],
+    border: ["卡片边框和阴影"],
   },
   壁纸: {
     wall: ["壁纸模式", "横幅", "全屏", "叠加", "关闭"],
@@ -600,65 +593,165 @@ const tabs = {
   },
   特效: { petals: ["樱花飘落"], clicks: ["点击特效"], gradient: ["渐变过渡"] },
 };
+const panel = $("#prefs");
+const groups = {
+  外观: [
+    ["主题色相", "hue"],
+    ["文章布局", "layout"],
+    ["卡片样式", "border", "tint"],
+    ["显示模式", "mode"],
+  ],
+  壁纸: [
+    ["壁纸模式", "wall"],
+    ["全屏布局", "fullscreen"],
+    ["叠加设置", "blur", "opacity", "card"],
+    ["壁纸设置", "title", "wave"],
+  ],
+  特效: [["特效设置", "petals", "clicks", "gradient"]],
+};
+const symbols = {
+  外观: "palette",
+  壁纸: "photo",
+  特效: "flower",
+  border: "frame",
+  tint: "palette",
+  title: "study",
+  wave: "wave",
+  petals: "flower",
+  clicks: "sun",
+  gradient: "palette",
+};
+let current = "外观";
+function renderOptions() {
+  const settings = tabs[current];
+  $("#options").innerHTML = groups[current]
+    .map(([name, ...keys]) => {
+      const reset = keys.some((k) => prefs[k] !== defaults[k])
+        ? '<button class="undo" aria-label="重置' +
+          name +
+          '" data-reset="' +
+          keys.join(",") +
+          '">' +
+          icon("edit") +
+          "</button>"
+        : "";
+      const controls = keys
+        .map((k) => {
+          const [label, ...values] = settings[k];
+          if (!values.length)
+            return (
+              '<label class="switch">' +
+              icon(symbols[k]) +
+              label +
+              '<input type="checkbox" data-setting="' +
+              k +
+              '" ' +
+              (prefs[k] ? "checked" : "") +
+              "></label>"
+            );
+          if (typeof values[0] === "number")
+            return (
+              '<label class="slider">' +
+              (k === "hue" ? "" : label) +
+              '<input aria-label="' +
+              label +
+              '" type="range" data-setting="' +
+              k +
+              '" min="' +
+              values[0] +
+              '" max="' +
+              values[1] +
+              '" value="' +
+              prefs[k] +
+              '"><output>' +
+              prefs[k] +
+              "</output></label>"
+            );
+          return (
+            '<div class="choices">' +
+            values
+              .map(
+                (v) =>
+                  '<button data-setting="' +
+                  k +
+                  '" value="' +
+                  v +
+                  '" aria-pressed="' +
+                  (v === prefs[k]) +
+                  '">' +
+                  (k === "layout"
+                    ? icon(v === "单列" ? "list" : "grid") +
+                      (v === "单列" ? "列表" : "网格")
+                    : v) +
+                  "</button>",
+              )
+              .join("") +
+            "</div>"
+          );
+        })
+        .join("");
+      return "<section><h3>" + name + reset + "</h3>" + controls + "</section>";
+    })
+    .join("");
+}
 function tab(name) {
-  $("#tabs").innerHTML = Object.keys(tabs)
+  current = name;
+  $("#tabs").innerHTML = Object.keys(groups)
     .map(
       (k) =>
-        '<button class="' +
-        (k === name ? "selected" : "") +
+        '<button data-tab="' +
+        k +
+        '" aria-pressed="' +
+        (k === name) +
         '">' +
+        icon(symbols[k]) +
         k +
         "</button>",
     )
     .join("");
-  $("#options").innerHTML = Object.entries(tabs[name])
-    .map(([k, [label, ...opts]]) => {
-      const control =
-        opts.length === 0
-          ? '<input type="checkbox" ' + (prefs[k] ? "checked" : "") + ">"
-          : typeof opts[0] === "number"
-            ? '<input type="range" min="' +
-              opts[0] +
-              '" max="' +
-              opts[1] +
-              '" value="' +
-              prefs[k] +
-              '">'
-            : "<select>" +
-              opts
-                .map(
-                  (v) =>
-                    "<option " +
-                    (prefs[k] === v ? "selected" : "") +
-                    ">" +
-                    v +
-                    "</option>",
-                )
-                .join("") +
-              "</select>";
-      return '<label data-key="' + k + '">' + label + control + "</label>";
-    })
-    .join("");
+  renderOptions();
+  panel.scrollTop = 0;
 }
-$("#options").oninput = (e) => {
-  const n = e.target,
-    k = n.closest("label").dataset.key;
-  prefs[k] =
-    n.type === "range" ? +n.value : n.type === "checkbox" ? n.checked : n.value;
+panel.oninput = (e) => {
+  const el = e.target,
+    k = el.dataset.setting;
+  if (!k) return;
+  prefs[k] = el.type === "range" ? +el.value : el.checked;
+  if (el.type === "range") el.nextElementSibling.textContent = el.value;
   apply();
 };
-$("#tabs").onclick = (e) => {
-  if (e.target.matches("button")) tab(e.target.textContent);
+panel.onchange = (e) => {
+  const key = e.target.dataset.setting;
+  if (key) {
+    renderOptions();
+    panel
+      .querySelector('[data-setting="' + key + '"]')
+      .focus({ preventScroll: true });
+  }
 };
-$("#reset").onclick = () => {
-  prefs = { ...defaults };
+panel.onclick = (e) => {
+  const button = e.target.closest("button");
+  if (!button) return;
+  const { tab: page, reset, setting } = button.dataset;
+  if (page) {
+    tab(page);
+    return;
+  }
+  if (button.id === "reset") {
+    prefs = { ...defaults, bannerVersion: 1 };
+    apply();
+    tab("外观");
+    return;
+  }
+  if (reset) for (const k of reset.split(",")) prefs[k] = defaults[k];
+  if (setting) prefs[setting] = button.value;
   apply();
-  tab("外观");
+  renderOptions();
 };
-$("#palette").onclick = () => {
-  tab("外观");
-  $("#prefs").showModal();
-};
+panel.addEventListener("beforetoggle", (e) => {
+  if (e.newState === "open") tab("外观");
+});
+
 for (let i = 0; i < 22; i++) {
   const leaf = document.createElement("i");
   leaf.style.cssText =

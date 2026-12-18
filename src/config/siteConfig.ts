@@ -16,7 +16,7 @@ export default {
   ],
   announcement: "欢迎您来到我的博客，祝您阅读愉快！",
   started: "2026-12-15T23:15:53+08:00",
-  hue: 165,
+  hue: 360,
   petals: true,
   clicks: true,
 };
