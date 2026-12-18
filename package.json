@@ -12,6 +12,8 @@
     "build": "node scripts/build.mjs",
     "media": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/upload.ps1",
     "sync": "npm run media && npm run build && node scripts/sync.mjs",
-    "preview": "node scripts/preview.mjs"
+    "preview": "node scripts/preview.mjs",
+    "images": "node scripts/images.mjs list",
+    "delete": "node scripts/images.mjs delete"
   }
 }

@@ -5,17 +5,11 @@ published: 2026-12-16
 draft: false
 order: 1
 description: "一个6层PCB的esp32最小开发板"
-#image: "/images/esp32.webp"
-category: "网站"
-tags: ["GitHub", "Cloudflare"]
+#image: "/images/wallpaper.png"
+category: "硬件"
+tags: ["esp32", "PCB","嵌入式","六层板"]
 status: "developing"
-link:
-  - label: "GitHub"
-    icon: "fa7-brands:github"
-    value: "https://github.com/FFJ8/blog"
-  - label: "访问网站"
-    icon: "fa7-solid:globe"
-    value: "https://jjyxw.top"
+
 ---
 
 ## 项目介绍
@@ -27,6 +21,4 @@ link:
 - 文章发布
 - 图片展示
 - 全站搜索
-
-## 项目截图
 
