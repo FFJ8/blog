@@ -193,13 +193,14 @@ function asset(name, source) {
 const shell = read("src/ui/index.html")
   .replace("/style.css", asset("style.css", read("src/ui/style.css")))
   .replace("/app.js", asset("app.js", read("src/ui/app.js")))
-  .replace("/data.js", asset("data.js", data))
+
   .replaceAll("SITE_NAME", md.utils.escapeHtml(site.name))
   .replaceAll(
     "WALLPAPER",
     site.background.replaceAll("'", "%27").replaceAll('"', "%22"),
   )
-  .replaceAll("AVATAR", md.utils.escapeHtml(site.avatar));
+  .replaceAll("AVATAR", md.utils.escapeHtml(site.avatar))
+  .replace("<!--blog-data-->", () => data);
 put("index.html", shell.replace("<!--body-->", ""));
 for (const [route, html] of bodies) {
   const p = entries.find((e) => e.route === route);
