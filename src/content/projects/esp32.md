@@ -5,7 +5,7 @@ published: 2026-12-16
 draft: false
 order: 1
 description: "一个6层PCB的esp32最小开发板"
-image: "/images/esp32.png"
+image: "/images/esp32-schematic.png"
 category: "硬件"
 tags: ["esp32", "PCB","嵌入式","六层板"]
 status: "developing"
@@ -30,7 +30,7 @@ ESP32 是乐鑫科技推出的 32 位微控制器系列，
 
 选择这块是因为esp32其他的封装我没有好焊接的设备 (家贫(╥﹏╥))
 ## 四、原理图设计
-![ESP32原理图](/images/esp32.png)
+![ESP32原理图](/images/esp32-schematic.png)
 ## 五、六层板叠层设计
 
 ## 六、PCB 布局与布线
