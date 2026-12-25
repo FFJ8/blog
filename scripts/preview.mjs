@@ -5,6 +5,9 @@ import path from "node:path";
 execFileSync(process.execPath, ["scripts/build.mjs", "--preview"], {
   stdio: "inherit",
 });
+import { localViews } from "./local-views.mjs";
+const USAGE = localViews(".local/preview-views.sqlite");
+const worker = (await import("../.local/preview/_worker.js")).default;
 const media = JSON.parse(fs.readFileSync("src/media.json"));
 const types = {
   ".wasm": "application/wasm",
@@ -20,10 +23,17 @@ const types = {
   ".jpeg": "image/jpeg",
   ".gif": "image/gif",
 };
-createServer((req, res) => {
+createServer(async (req, res) => {
   try {
     let p = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
     if (p.includes("..") || p.includes("\\")) throw Error();
+    if (p === "/api/views") {
+      const response = await worker.fetch(new Request("http://" + req.headers.host + p, {
+        method: req.method, headers: req.headers
+      }), {USAGE});
+      res.writeHead(response.status, Object.fromEntries(response.headers));
+      return res.end(await response.text());
+    }
     if (p.startsWith("/media/")) {
       const file = Object.keys(media).find((k) => media[k] === p.slice(7));
       if (!file || !fs.existsSync("." + file)) {

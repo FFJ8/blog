@@ -7,7 +7,9 @@ const esc = (s) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+let views = {};
 const paths = {
+  eye: "M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
   photo: "M3 4H21V20H3ZM4 18l5-6 4 4 3-4 5 6M15 8h.5",
   flower:
     "M12 6C6-2 2 7 7 10 0 11 3 19 9 16 6 23 18 23 15 16 22 20 24 11 17 10 22 5 16 0 12 6ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
@@ -173,6 +175,8 @@ function card(p, full = false) {
     '<div class="line">' +
     icon("calendar") +
     date(p.published) +
+    (p.draft ? "" : '<span class="views" title="浏览量">' + icon("eye") +
+      '<span data-views="' + esc(p.route) + '">' + (views[p.route] ?? "—") + '</span></span>') +
     (p.category ? pill(p.category, { category: p.category }) : "") +
     tags +
     "</div>" +
@@ -374,11 +378,34 @@ $("#numbers").innerHTML = [
     new Set(live.map((p) => p.category).filter(Boolean)).size,
   ],
   ["tag", "标签", new Set(live.flatMap((p) => p.tags)).size],
+  ["eye", "浏览量", '<span id="totalViews">—</span>'],
   ["clock", "运行时间", '<span id="elapsed"></span>'],
   ["edit", "最后文章更新", latest ? stamp(latest) : "—"],
 ]
   .map(([k, t, v]) => "<div>" + icon(k) + t + "<b>" + v + "</b></div>")
   .join("");
+async function countPage() {
+  if (["localhost", "127.0.0.1"].includes(location.hostname) && location.port !== "4173") return;
+  if (detail?.draft || (!detail && location.pathname !== "/")) return;
+  try {
+    const res = await fetch("/api/views", {
+      method: "POST",
+      headers: { "X-View-Path": encodeURIComponent(detail?.route || "/") },
+      cache: "no-store",
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    views = data.posts;
+    $("#totalViews").textContent = data.total;
+    document.querySelectorAll("[data-views]").forEach((item) => {
+      item.textContent = views[item.dataset.views] ?? 0;
+    });
+    for (const p of live) views[p.route] ??= 0;
+  } catch { /* Statistics are optional when offline. */ }
+}
+if (document.prerendering)
+  document.addEventListener("prerenderingchange", countPage, { once: true });
+else countPage();
 function tick() {
   const s = Math.max(
     0,

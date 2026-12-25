@@ -1,6 +1,40 @@
-// Pages 仅将 /media/* 交给本模块。没有上传、编辑或列目录接口。
+let ready;
+async function countView(req, db) {
+  const headers = { "Cache-Control": "no-store" };
+  const fail = status => new Response(null, { status, headers });
+  if (req.method !== "POST") return fail(405);
+  const origin = req.headers.get("Origin");
+  const target = new URL(req.url).origin;
+  const viaTencent = target === "https://jjyxw.top" &&
+    ["https://wxyjj.top", "https://www.wxyjj.top"].includes(origin);
+  if (origin !== target && !viaTencent) return fail(403);
+  let route;
+  try { route = decodeURIComponent(req.headers.get("X-View-Path") || ""); }
+  catch { return fail(400); }
+  if (!viewRoutes.has(route)) return fail(404);
+  try {
+    ready ??= db.prepare("CREATE TABLE IF NOT EXISTS page_views(route TEXT PRIMARY KEY, hits INTEGER NOT NULL)").run();
+    await ready;
+    const [, rows] = await db.batch([
+      db.prepare("INSERT INTO page_views VALUES(?,1) ON CONFLICT(route) DO UPDATE SET hits=hits+1").bind(route),
+      db.prepare("SELECT route,hits FROM page_views"),
+    ]);
+    let total = 0;
+    const posts = {};
+    for (const row of rows.results) {
+      total += row.hits;
+      if (row.route !== "/" && viewRoutes.has(row.route)) posts[row.route] = row.hits;
+    }
+    return Response.json({total, posts}, {headers});
+  } catch (err) {
+    ready = undefined;
+    console.error(err.message);
+    return fail(503);
+  }
+}
 export default {
   async fetch(req, env, ctx) {
+    if (new URL(req.url).pathname === "/api/views") return countView(req, env.USAGE);
     if (!["GET", "HEAD"].includes(req.method))
       return new Response(null, { status: 405 });
     const { pathname, origin } = new URL(req.url);

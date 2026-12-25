@@ -685,6 +685,14 @@ small {
   color: var(--soft);
   font-size: 0.85rem;
 }
+.views {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-inline: 4px;
+}
 .line svg,
 .tag {
   color: var(--ink);

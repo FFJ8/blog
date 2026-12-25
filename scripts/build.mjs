@@ -215,10 +215,11 @@ for (const [route, html] of bodies) {
   );
 }
 
-put("_worker.js", read("src/media-worker.js"));
+const routes = JSON.stringify(["/", ...entries.filter(p => !p.draft).map(p => p.route)]);
+put("_worker.js", "const viewRoutes = new Set(" + routes + ");\n" + read("src/media-worker.js"));
 put(
   "_routes.json",
-  JSON.stringify({ version: 1, include: ["/media/*"], exclude: [] }),
+  JSON.stringify({ version: 1, include: ["/media/*", "/api/views"], exclude: [] }),
 );
 console.log(entries.length + " 条内容，输出至 " + out);
 
