@@ -1,4 +1,12 @@
 let ready;
+async function initViews(db) {
+  await db.prepare("CREATE TABLE IF NOT EXISTS page_views(route TEXT PRIMARY KEY, hits INTEGER NOT NULL)").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS view_seeds(route TEXT PRIMARY KEY, seed INTEGER NOT NULL CHECK(seed BETWEEN 100 AND 500))").run();
+  // Only the first insert wins, including concurrent starts of different workers.
+  await db.prepare(
+    "INSERT OR IGNORE INTO view_seeds(route,seed) SELECT value,100 + abs(random() % 401) FROM json_each(?) WHERE value <> '/'"
+  ).bind(JSON.stringify([...viewRoutes])).run();
+}
 async function countView(req, db) {
   const headers = { "Cache-Control": "no-store" };
   const fail = status => new Response(null, { status, headers });
@@ -13,18 +21,21 @@ async function countView(req, db) {
   catch { return fail(400); }
   if (!viewRoutes.has(route)) return fail(404);
   try {
-    ready ??= db.prepare("CREATE TABLE IF NOT EXISTS page_views(route TEXT PRIMARY KEY, hits INTEGER NOT NULL)").run();
+    ready ??= initViews(db);
     await ready;
-    const [, rows] = await db.batch([
-      db.prepare("INSERT INTO page_views VALUES(?,1) ON CONFLICT(route) DO UPDATE SET hits=hits+1").bind(route),
-      db.prepare("SELECT route,hits FROM page_views"),
-    ]);
-    let total = 0;
-    const posts = {};
-    for (const row of rows.results) {
-      total += row.hits;
-      if (row.route !== "/" && viewRoutes.has(row.route)) posts[row.route] = row.hits;
+    const statements = [];
+    if (route !== "/") {
+      statements.push(db.prepare("INSERT INTO page_views VALUES(?,1) ON CONFLICT(route) DO UPDATE SET hits=hits+1").bind(route));
     }
+    statements.push(db.prepare(
+      "SELECT s.route, s.seed + COALESCE(v.hits,0) AS count FROM view_seeds s LEFT JOIN page_views v ON v.route=s.route"
+    ));
+    const { results } = (await db.batch(statements)).at(-1);
+    const posts = {};
+    for (const row of results) {
+      if (row.route !== "/" && viewRoutes.has(row.route)) posts[row.route] = row.count;
+    }
+    const total = Object.values(posts).reduce((sum, count) => sum + count, 0);
     return Response.json({total, posts}, {headers});
   } catch (err) {
     ready = undefined;

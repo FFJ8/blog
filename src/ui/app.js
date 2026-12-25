@@ -175,7 +175,7 @@ function card(p, full = false) {
     '<div class="line">' +
     icon("calendar") +
     date(p.published) +
-    (p.draft ? "" : '<span class="views" title="浏览量">' + icon("eye") +
+    (p.draft ? "" : '<span class="views" title="含 100–500 的随机初始值，之后每次浏览加 1">' + icon("eye") + "热度 " +
       '<span data-views="' + esc(p.route) + '">' + (views[p.route] ?? "—") + '</span></span>') +
     (p.category ? pill(p.category, { category: p.category }) : "") +
     tags +
@@ -378,7 +378,7 @@ $("#numbers").innerHTML = [
     new Set(live.map((p) => p.category).filter(Boolean)).size,
   ],
   ["tag", "标签", new Set(live.flatMap((p) => p.tags)).size],
-  ["eye", "浏览量", '<span id="totalViews">—</span>'],
+  ["eye", "浏览量", '<span id="totalViews" title="所有已发布帖子的热度之和，含每帖 100–500 的随机初始值">—</span>'],
   ["clock", "运行时间", '<span id="elapsed"></span>'],
   ["edit", "最后文章更新", latest ? stamp(latest) : "—"],
 ]
