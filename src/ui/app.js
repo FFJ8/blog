@@ -299,10 +299,28 @@ function display() {
       : "";
   center.scrollTop = 0;
 }
+let homeMotion = [];
+function pullDownHome() {
+  if (reduce.matches || !document.body.classList.contains("landing")) return;
+  const hero = $("#hero");
+  const offset = frame.offsetTop;
+  if (!hero.offsetHeight || offset <= 0) return;
+  // Move the banner and content together, leaving the fixed nav and drawer alone.
+  const parts = [hero, $("#frame main")];
+  if (!mobile.matches) parts.push($("#left"), $("#right"));
+  homeMotion = parts.map(part => part.animate(
+    [{ translate: "0 -" + offset + "px" }, { translate: "0 0" }],
+    { duration: 560, easing: "cubic-bezier(.22,.75,.25,1)" },
+  ));
+}
 display();
 window.addEventListener("hashchange", () => {
   if (!detail) {
+    for (const motion of homeMotion) motion.cancel();
+    homeMotion = [];
+    const returning = !document.body.classList.contains("landing") && !location.hash;
     display();
+    if (returning) pullDownHome();
     window.scrollTo(0, location.hash.includes("page=") ? frame.offsetTop : 0);
   }
 });
@@ -601,6 +619,11 @@ function apply() {
 }
 dark.onchange = apply;
 apply();
+if (navType === "navigate" && !location.hash && !detail &&
+    document.referrer.startsWith(location.origin + "/") &&
+    new URL(document.referrer).pathname !== "/") {
+  pullDownHome();
+}
 const tabs = {
   外观: {
     mode: ["显示模式", "自动", "浅色", "深色"],
