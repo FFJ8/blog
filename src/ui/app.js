@@ -823,3 +823,12 @@ document.addEventListener("click", (e) => {
   document.body.append(dot);
   setTimeout(() => dot.remove(), 600);
 });
+
+// Keep the original poster until the first frame is ready.
+function loadWallpaper() {
+  if (reduce.matches || navigator.connection?.saveData || root.dataset.wall === "关闭") return;
+  import("/wall/live.js").catch(err => console.warn("Static wallpaper fallback", err));
+}
+loadWallpaper();
+reduce.addEventListener("change", loadWallpaper);
+new MutationObserver(loadWallpaper).observe(root, {attributes:true, attributeFilter:["data-wall"]});
