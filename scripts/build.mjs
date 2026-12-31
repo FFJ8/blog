@@ -108,7 +108,8 @@ const entries = [],
 fs.rmSync(out, { recursive: true, force: true });
 fs.cpSync("public", out, {
   recursive: true,
-  filter: file => path.resolve(file) !== path.resolve("public/wall"),
+  filter: file => path.resolve(file) !== path.resolve("public/wall") &&
+    path.resolve(file) !== path.resolve("public/clara-lowered.png"),
 });
 // Only the single-thread encoder runs in the image tool's dedicated worker.
 for (const file of ["meta.js", "codec/enc/avif_enc.js", "codec/enc/avif_enc.wasm", "LICENSE"]) {

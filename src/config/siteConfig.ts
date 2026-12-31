@@ -4,7 +4,7 @@ export default {
   github: "https://github.com/FFJ8/blog",
   email: "270437970@qq.com",
   avatar: "/images/avatar.jpeg",
-  background: "/clara-lowered.png",
+  background: "/clara-lowered.avif",
   banner: [
     "Hello World!",
     [
