@@ -1476,25 +1476,3 @@ footer a {
     display: block;
   }
 }
-
-/* One animation surface moves between the entry screen and banner. */
-#hero { isolation: isolate; }
-.live-wall, .live-wall canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.live-wall { opacity: 0; transition: opacity .45s; }
-.live-wall.ready { opacity: 1; }
-#hero > .live-wall { z-index: -1; visibility: visible; }
-#hero.no-title > .live-wall { visibility: visible; }
-#hero > .live-wall::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(#09192f38, #09192f44);
-}
-
-#hero { background-position: center, center 27%; }

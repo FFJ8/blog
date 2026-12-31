@@ -106,7 +106,10 @@ const history =
 const entries = [],
   bodies = new Map();
 fs.rmSync(out, { recursive: true, force: true });
-fs.cpSync("public", out, { recursive: true });
+fs.cpSync("public", out, {
+  recursive: true,
+  filter: file => path.resolve(file) !== path.resolve("public/wall"),
+});
 // Only the single-thread encoder runs in the image tool's dedicated worker.
 for (const file of ["meta.js", "codec/enc/avif_enc.js", "codec/enc/avif_enc.wasm", "LICENSE"]) {
   put("tools/avif/" + path.basename(file), fs.readFileSync("node_modules/@jsquash/avif/" + file));
