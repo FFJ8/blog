@@ -256,11 +256,12 @@ function display() {
       : category || tag
         ? pill((category ? "分类 · " + category : "# " + tag) + " ×", {})
         : "";
-  const count = Math.ceil(rows.length / 4),
+  const pageSize = kind === "tools" ? 6 : 4,
+    count = Math.ceil(rows.length / pageSize),
     page = Math.min(count || 1, Math.max(1, parseInt(q.get("page")) || 1));
   $("#grid").innerHTML =
     rows
-      .slice((page - 1) * 4, page * 4)
+      .slice((page - 1) * pageSize, page * pageSize)
       .map((p) => card(p))
       .join("") ||
     '<section class="panel empty">' +
