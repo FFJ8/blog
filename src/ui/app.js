@@ -93,6 +93,7 @@ if (lines.length && !reduce.matches) {
 
 $("#bio").textContent = site.bio;
 $("#notice").textContent = site.announcement;
+$("#disclaimer").textContent = site.disclaimer;
 $("#repo").href = $("#github").href = site.github;
 $("#mail").href = $("#email").href = "mailto:" + site.email;
 function enter() {

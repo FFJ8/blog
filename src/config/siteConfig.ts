@@ -15,6 +15,7 @@ export default {
     ],
   ],
   announcement: "欢迎您来到我的博客，祝您阅读愉快！",
+  disclaimer: "本站所有记录仅供学习交流。工具计算结果为估算值，实际设计前请查阅器件数据手册，并结合工况验证。",
   started: "2026-12-15T23:15:53+08:00",
   hue: 360,
   petals: true,
